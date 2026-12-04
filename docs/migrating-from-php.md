@@ -22,9 +22,10 @@ This page maps each ruudvdd/ogm call to its Rust equivalent and lists where the 
 Rust returns an `Ogm` value instead of a string. Keep it as the type in your own code and format it
 when you display or store it.
 
-The random digits are not the same: the port does not reproduce PHP's seeded `mt_rand` sequence. A
-10-digit prefix gives the same reference as PHP. With a shorter prefix, PHP's output and Rust's output each
-have the right prefix and shape and pass the mod-97 check independently; their random digits differ.
+The random digits are not reproduced: the port does not use PHP's seeded `mt_rand` sequence. A 10-digit
+prefix gives the same reference as PHP. With a shorter prefix, PHP's output and Rust's output each have
+the right prefix and shape and pass the mod-97 check on their own; their random digits are unrelated and
+are the same only by chance.
 
 ## Differences
 

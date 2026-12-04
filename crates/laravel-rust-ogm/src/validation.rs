@@ -20,9 +20,10 @@ pub enum OgmFormat {
 }
 
 /// Laravel for Rust validation rule that checks Belgian OGM payment references.
-/// Defaults to [`OgmFormat::Any`]. Following Laravel's standard validation convention, missing
-/// fields and blank strings are skipped unless combined with `required`; non-blank invalid
-/// strings and non-string values fail validation.
+///
+/// Rust-only: the PHP package has no Laravel integration. It defaults to [`OgmFormat::Any`]. Following
+/// Laravel's standard validation convention, missing fields and blank strings are skipped unless combined
+/// with `required`; non-blank invalid strings and non-string values fail validation.
 ///
 /// # Example
 ///
@@ -67,7 +68,15 @@ impl OgmRule {
     }
 
     /// Configures the accepted [`OgmFormat`].
-    #[must_use]
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::{OgmFormat, OgmRule};
+    ///
+    /// let rule = OgmRule::new().with_format(OgmFormat::Plain);
+    /// assert_eq!(rule.format(), OgmFormat::Plain);
+    /// ```
     pub const fn with_format(mut self, format: OgmFormat) -> Self {
         self.format = format;
         self
@@ -79,8 +88,21 @@ impl OgmRule {
         self.format
     }
 
-    /// Checks a string value directly using this rule's configured format.
-    #[must_use]
+    /// Checks a string value directly, without a validator, using this rule's format.
+    ///
+    /// Rust-only: PHP has no equivalent.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::OgmRule;
+    ///
+    /// assert!(OgmRule::new().check("090/9337/55493"));
+    /// assert!(!OgmRule::structured().check("090/9337/55493"));
+    /// assert!(OgmRule::structured().check("+++090/9337/55493+++"));
+    /// assert!(OgmRule::plain().check("090933755493"));
+    /// assert!(!OgmRule::plain().check("+++090/9337/55493+++"));
+    /// ```
     pub fn check(&self, value: &str) -> bool {
         match self.format {
             OgmFormat::Any => is_valid(value),

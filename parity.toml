@@ -32,7 +32,7 @@ verified = 2026-12-04
 
 [[ability]]
 id = "ogm.generate.plain"
-upstream = "Generator::generate(false): exact for a 10-digit prefix; with a shorter prefix the port draws its own random sequence, not PHP's seeded mt_rand, checked by shape, prefix and mod-97"
+upstream = "Generator::generate(false): exact for a 10-digit prefix; with a shorter prefix the port draws its own random sequence, not PHP's seeded mt_rand, and each output passes the mod-97 check on its own (they can coincide only by chance)"
 status = "covered"
 core = true
 tests = [
@@ -43,7 +43,7 @@ tests = [
 
 [[ability]]
 id = "ogm.generate.formatted"
-upstream = "Generator::generate(true): exact for a 10-digit prefix; with a shorter prefix the port draws its own random sequence, not PHP's seeded mt_rand, checked by shape, prefix and mod-97"
+upstream = "Generator::generate(true): exact for a 10-digit prefix; with a shorter prefix the port draws its own random sequence, not PHP's seeded mt_rand, and each output passes the mod-97 check on its own (they can coincide only by chance)"
 status = "covered"
 core = true
 tests = [
@@ -54,7 +54,7 @@ tests = [
 
 [[ability]]
 id = "ogm.generate.prefix"
-upstream = "Generator::generate($formatted, $prefix): exact for a 10-digit prefix; with a shorter prefix the port draws its own random sequence, not PHP's seeded mt_rand, checked by shape, prefix and mod-97"
+upstream = "Generator::generate($formatted, $prefix): exact for a 10-digit prefix; with a shorter prefix the port draws its own random sequence, not PHP's seeded mt_rand, and each output passes the mod-97 check on its own (they can coincide only by chance)"
 status = "covered"
 core = true
 tests = [

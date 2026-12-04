@@ -107,11 +107,25 @@ impl Ogm {
     /// - `XXX/XXXX/XXXXX`
     /// - `XXXXXXXXXXXX`
     ///
+    /// PHP has no equivalent that cleans its input; this is the lenient entry point, and
+    /// [`Ogm::from_structured`] and [`Ogm::from_digits`] are the strict ones.
+    ///
     /// Mixed delimiters (such as `+++090/9337/55493***`) are rejected.
     ///
     /// # Errors
     ///
     /// Returns [`OgmError`] if the format, length, characters, or mod-97 checksum is invalid.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::Ogm;
+    ///
+    /// let ogm = Ogm::parse(" 090/9337/55493 ")?;
+    /// assert_eq!(ogm, Ogm::from_digits("090933755493")?);
+    /// assert!(Ogm::parse("+++090/9337/55493***").is_err());
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     pub fn parse(input: &str) -> Result<Self, OgmError> {
         let trimmed = input.trim_ascii();
         match trimmed.len() {
@@ -132,6 +146,16 @@ impl Ogm {
     /// Returns [`OgmError::InvalidFormat`] for wrong delimiters or slash positions,
     /// [`OgmError::InvalidCharacters`] for non-ASCII digits, or [`OgmError::InvalidChecksum`]
     /// for a mod-97 mismatch.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::{Ogm, OgmError};
+    ///
+    /// assert_eq!(Ogm::from_structured("***090/9337/55493***")?, Ogm::from_digits("090933755493")?);
+    /// assert_eq!(Ogm::from_structured("+++090/9337/55493+++\n").unwrap_err(), OgmError::InvalidFormat);
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     pub fn from_structured(input: &str) -> Result<Self, OgmError> {
         let bytes = input.as_bytes();
         if bytes.len() != 20 {
@@ -158,6 +182,17 @@ impl Ogm {
     /// Returns [`OgmError::InvalidLength`] if `digits.len() != 12`,
     /// [`OgmError::InvalidCharacters`] if any byte is not an ASCII digit, or
     /// [`OgmError::InvalidChecksum`] if the mod-97 check fails.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::{Ogm, OgmError};
+    ///
+    /// let ogm = Ogm::from_digits("000000000097")?;
+    /// assert_eq!(ogm.checksum(), 97); // a remainder of 0 is written as 97
+    /// assert_eq!(Ogm::from_digits("abcdefghij97").unwrap_err(), OgmError::InvalidCharacters);
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     pub fn from_digits(digits: &str) -> Result<Self, OgmError> {
         let bytes = digits.as_bytes();
         if bytes.len() != 12 {
@@ -192,6 +227,16 @@ impl Ogm {
     ///
     /// Returns [`OgmError::InvalidLength`] if `base.len() != 10`, then
     /// [`OgmError::InvalidCharacters`] if `base` contains non-ASCII digits.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::Ogm;
+    ///
+    /// let ogm = Ogm::from_base("9999999999")?;
+    /// assert_eq!(ogm.to_string(), "+++999/9999/99948+++");
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     pub fn from_base(base: &str) -> Result<Self, OgmError> {
         let bytes = base.as_bytes();
         if bytes.len() != 10 {
@@ -211,7 +256,19 @@ impl Ogm {
 
     /// Generates a random valid OGM.
     ///
-    /// PHP equivalent: `Ruudvdd\OGM\Generator::generate()`.
+    /// PHP equivalent: `Ruudvdd\OGM\Generator::generate()`. The random digits are the port's own: PHP's
+    /// seeded `mt_rand` sequence is not reproduced.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::Ogm;
+    ///
+    /// let ogm = Ogm::generate();
+    /// assert_eq!(ogm.digits().len(), 12);
+    /// assert_eq!(ogm.to_plus_format().parse::<Ogm>()?, ogm);
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     #[must_use]
     pub fn generate() -> Self {
         let mut rng = rand::rng();
@@ -220,7 +277,8 @@ impl Ogm {
 
     /// Generates a valid OGM starting with `prefix` (0 to 10 ASCII digits).
     ///
-    /// PHP equivalent: `Ruudvdd\OGM\Generator::generate($formatted, $prefix)`.
+    /// PHP equivalent: `Ruudvdd\OGM\Generator::generate($formatted, $prefix)`. The digits after the
+    /// prefix are random, and they are the port's own: PHP's seeded `mt_rand` sequence is not reproduced.
     ///
     /// Non-ASCII-digit characters are checked before length, returning
     /// [`OgmError::InvalidPrefix`] if any character is not an ASCII digit and
@@ -231,6 +289,20 @@ impl Ogm {
     /// # Errors
     ///
     /// Returns [`OgmError::InvalidPrefix`] or [`OgmError::PrefixTooLong`].
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::{Ogm, OgmError};
+    ///
+    /// let ogm = Ogm::generate_with_prefix("2026")?;
+    /// assert!(ogm.digits().starts_with("2026"));
+    /// // Nothing is left to chance: the result is PHP's.
+    /// assert_eq!(Ogm::generate_with_prefix("0909337554")?.digits(), "090933755493");
+    /// assert_eq!(Ogm::generate_with_prefix(" 123").unwrap_err(), OgmError::InvalidPrefix);
+    /// assert_eq!(Ogm::generate_with_prefix("12345678901").unwrap_err(), OgmError::PrefixTooLong { max: 10, actual: 11 });
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     pub fn generate_with_prefix(prefix: &str) -> Result<Self, OgmError> {
         let mut rng = rand::rng();
         Self::generate_with_rng(prefix, &mut rng)
@@ -272,6 +344,16 @@ impl Ogm {
     /// Returns the 12 plain ASCII digits (`XXXXXXXXXXXX`).
     ///
     /// PHP equivalent: `Ruudvdd\OGM\Generator::generate(false)`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::Ogm;
+    ///
+    /// let ogm = Ogm::from_base("0909337554")?;
+    /// assert_eq!(ogm.digits(), "090933755493");
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     #[must_use]
     pub fn digits(&self) -> &str {
         // Invariant: every constructor only stores ASCII digits, so this cannot fail.
@@ -282,12 +364,36 @@ impl Ogm {
     }
 
     /// Returns the first 10 base digits without the two-digit checksum.
+    ///
+    /// Rust-only: PHP has no equivalent. [`Ogm::from_base`] is the inverse.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::Ogm;
+    ///
+    /// let ogm = Ogm::from_digits("090933755493")?;
+    /// assert_eq!(ogm.base(), "0909337554");
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     #[must_use]
     pub fn base(&self) -> &str {
         &self.digits()[..10]
     }
 
     /// Returns the two-digit mod-97 checksum (`1..=97`).
+    ///
+    /// Rust-only: PHP has no equivalent. A remainder of 0 is written as 97.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::Ogm;
+    ///
+    /// assert_eq!(Ogm::from_digits("090933755493")?.checksum(), 93);
+    /// assert_eq!(Ogm::from_base("0000000000")?.checksum(), 97);
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     #[must_use]
     pub fn checksum(&self) -> u8 {
         (self.digits[10] - b'0') * 10 + (self.digits[11] - b'0')
@@ -295,7 +401,18 @@ impl Ogm {
 
     /// Formats the OGM with plus delimiters: `+++XXX/XXXX/XXXXX+++`.
     ///
-    /// PHP equivalent: `Ruudvdd\OGM\Generator::generate(true)`.
+    /// PHP equivalent: `Ruudvdd\OGM\Generator::generate(true)`. This is also the `Display` form.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::Ogm;
+    ///
+    /// let ogm = Ogm::from_digits("090933755493")?;
+    /// assert_eq!(ogm.to_plus_format(), "+++090/9337/55493+++");
+    /// assert_eq!(ogm.to_string(), ogm.to_plus_format());
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     #[must_use]
     pub fn to_plus_format(&self) -> String {
         let d = self.digits();
@@ -303,6 +420,17 @@ impl Ogm {
     }
 
     /// Formats the OGM with asterisk delimiters: `***XXX/XXXX/XXXXX***`.
+    ///
+    /// Rust-only: PHP's generator only produces the plus form.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::Ogm;
+    ///
+    /// assert_eq!(Ogm::from_digits("090933755493")?.to_asterisk_format(), "***090/9337/55493***");
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     #[must_use]
     pub fn to_asterisk_format(&self) -> String {
         let d = self.digits();
@@ -310,6 +438,17 @@ impl Ogm {
     }
 
     /// Formats the OGM with slashes and no outer delimiters: `XXX/XXXX/XXXXX`.
+    ///
+    /// Rust-only: PHP has no equivalent.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use laravel_rust_ogm::Ogm;
+    ///
+    /// assert_eq!(Ogm::from_digits("090933755493")?.to_slash_format(), "090/9337/55493");
+    /// # Ok::<(), laravel_rust_ogm::OgmError>(())
+    /// ```
     #[must_use]
     pub fn to_slash_format(&self) -> String {
         let d = self.digits();
@@ -357,12 +496,6 @@ impl FromStr for Ogm {
     }
 }
 
-impl AsRef<str> for Ogm {
-    fn as_ref(&self) -> &str {
-        self.digits()
-    }
-}
-
 #[cfg(feature = "serde")]
 impl serde::Serialize for Ogm {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
@@ -379,6 +512,20 @@ impl<'de> serde::Deserialize<'de> for Ogm {
 }
 
 /// Returns `true` if `input` is a valid OGM in any accepted form (see [`Ogm::parse`]).
+///
+/// Rust-only: PHP has no equivalent that cleans its input. Use
+/// [`is_valid_structured`] for PHP's `Validator::isValid` and [`digits_are_valid`]
+/// for its `Validator::digitsAreValid`.
+///
+/// # Example
+///
+/// ```
+/// use laravel_rust_ogm::is_valid;
+///
+/// assert!(is_valid(" +++090/9337/55493+++ "));
+/// assert!(is_valid("090933755493"));
+/// assert!(!is_valid("+++090/9337/55493***"));
+/// ```
 #[must_use]
 pub fn is_valid(input: &str) -> bool {
     Ogm::parse(input).is_ok()
@@ -388,6 +535,16 @@ pub fn is_valid(input: &str) -> bool {
 /// `***XXX/XXXX/XXXXX***`).
 ///
 /// PHP equivalent: `Ruudvdd\OGM\Validator::isValid`, with the `***...***` bug fixed.
+///
+/// # Example
+///
+/// ```
+/// use laravel_rust_ogm::is_valid_structured;
+///
+/// assert!(is_valid_structured("+++090/9337/55493+++"));
+/// assert!(is_valid_structured("***090/9337/55493***"));
+/// assert!(!is_valid_structured("090933755493"));
+/// ```
 #[must_use]
 pub fn is_valid_structured(input: &str) -> bool {
     Ogm::from_structured(input).is_ok()
@@ -396,6 +553,15 @@ pub fn is_valid_structured(input: &str) -> bool {
 /// Returns `true` if `input` is a valid plain 12-digit OGM.
 ///
 /// PHP equivalent: `Ruudvdd\OGM\Validator::digitsAreValid`, requiring ASCII digits.
+///
+/// # Example
+///
+/// ```
+/// use laravel_rust_ogm::digits_are_valid;
+///
+/// assert!(digits_are_valid("090933755493"));
+/// assert!(!digits_are_valid("abcdefghij97")); // PHP's (int) cast lets this pass
+/// ```
 #[must_use]
 pub fn digits_are_valid(input: &str) -> bool {
     Ogm::from_digits(input).is_ok()

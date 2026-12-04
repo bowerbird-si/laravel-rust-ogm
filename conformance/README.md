@@ -17,10 +17,11 @@ This folder holds the PHP parity oracle for `laravel-rust-ogm` (and follower por
 ## Randomness
 
 `generate.php` seeds PHP's `mt_rand` with the case's `seed` so the fixtures are deterministic. The port
-does not use that sequence: it draws its own random digits, so for a prefix shorter than 10 digits the
-random digits differ from PHP's. Those cases are never compared digit for digit. Both outputs, PHP's and
-the port's, must have the right prefix and shape and pass the mod-97 check each. A 10-digit prefix leaves
-nothing random, so those cases are compared byte for byte.
+does not use that sequence: it draws its own random digits. For a prefix shorter than 10 digits the
+random digits of the two outputs are therefore unrelated: they can be the same only by chance, and those
+cases are never compared digit for digit. Each output, PHP's and the port's, must have the right prefix
+and shape and pass the mod-97 check on its own. A 10-digit prefix leaves nothing random, so those cases
+are compared byte for byte.
 
 ## Lock file
 
