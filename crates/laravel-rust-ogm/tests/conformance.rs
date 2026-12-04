@@ -119,10 +119,12 @@ fn conformance_generate_matches_php_and_documents_divergences() {
                     "case {id}"
                 );
             }
-            "generate-prefix-trailing-non-digit-php-quirk"
-            | "generate-prefix-leading-non-digit-php-quirk"
-            | "generate-error-too-long-non-digit-prefix"
-            | "generate-prefix-spaces-php-quirk" => {
+            "generate-prefix-trailing-non-digit-php-quirk" => {
+                assert_eq!(php_out["value"].as_str(), Some("123456789x39"), "case {id}");
+                assert!(
+                    php_out["warnings"].as_array().is_some_and(|w| !w.is_empty()),
+                    "case {id}"
+                );
                 let prefix = case["prefix"].as_str().expect("prefix");
                 assert_eq!(
                     Ogm::generate_with_prefix(prefix),
@@ -130,9 +132,52 @@ fn conformance_generate_matches_php_and_documents_divergences() {
                     "case {id}"
                 );
             }
-            "generate-prefix-negative-int-php-quirk" | "generate-error-too-long-negative-int" => {
-                // PHP accepts signed ints and produces negative remainders; Rust takes `&str`
-                // of ASCII digits and rejects `-` with `InvalidPrefix`.
+            "generate-prefix-leading-non-digit-php-quirk" => {
+                assert_eq!(php_out["error"].as_str(), Some("TypeError"), "case {id}");
+                let prefix = case["prefix"].as_str().expect("prefix");
+                assert_eq!(
+                    Ogm::generate_with_prefix(prefix),
+                    Err(OgmError::InvalidPrefix),
+                    "case {id}"
+                );
+            }
+            "generate-error-too-long-non-digit-prefix" => {
+                assert_eq!(
+                    php_out["error"].as_str(),
+                    Some("Ruudvdd\\OGM\\Exception\\TooMuchDigits"),
+                    "case {id}"
+                );
+                let prefix = case["prefix"].as_str().expect("prefix");
+                assert_eq!(
+                    Ogm::generate_with_prefix(prefix),
+                    Err(OgmError::InvalidPrefix),
+                    "case {id}"
+                );
+            }
+            "generate-prefix-spaces-php-quirk" => {
+                assert_eq!(php_out["value"].as_str(), Some(" 12345678939"), "case {id}");
+                let prefix = case["prefix"].as_str().expect("prefix");
+                assert_eq!(
+                    Ogm::generate_with_prefix(prefix),
+                    Err(OgmError::InvalidPrefix),
+                    "case {id}"
+                );
+            }
+            "generate-prefix-negative-int-php-quirk" => {
+                assert_eq!(php_out["value"].as_str(), Some("-123456789-39"), "case {id}");
+                let prefix = case["prefix"].as_i64().expect("int prefix").to_string();
+                assert_eq!(
+                    Ogm::generate_with_prefix(&prefix),
+                    Err(OgmError::InvalidPrefix),
+                    "case {id}"
+                );
+            }
+            "generate-error-too-long-negative-int" => {
+                assert_eq!(
+                    php_out["error"].as_str(),
+                    Some("Ruudvdd\\OGM\\Exception\\TooMuchDigits"),
+                    "case {id}"
+                );
                 let prefix = case["prefix"].as_i64().expect("int prefix").to_string();
                 assert_eq!(
                     Ogm::generate_with_prefix(&prefix),
@@ -162,16 +207,37 @@ fn conformance_generate_matches_php_and_documents_divergences() {
                     );
                 }
 
+                // Independently verify mod-97 checksum and shape (not via Rust's own validator).
+                let digits = ogm.digits();
+                assert_eq!(digits.len(), 12, "case {id}");
+                assert!(digits.bytes().all(|b| b.is_ascii_digit()), "case {id}");
+                let base: u64 = digits[..10].parse().expect("10-digit base");
+                let expected_check = match base % 97 {
+                    0 => 97,
+                    r => r,
+                };
+                let actual_check: u64 = digits[10..12].parse().expect("2-digit check");
+                assert_eq!(actual_check, expected_check, "case {id}: {digits}");
+
                 if formatted {
-                    assert!(is_valid_structured(&rendered), "case {id}: {rendered}");
-                } else {
-                    assert!(digits_are_valid(&rendered), "case {id}: {rendered}");
+                    assert_eq!(rendered.len(), 20, "case {id}");
+                    assert!(
+                        rendered.starts_with("+++") && rendered.ends_with("+++"),
+                        "case {id}"
+                    );
                 }
 
-                // Exact match against PHP for deterministic 10-digit prefixes.
-                if prefix.is_some_and(|p| p.len() == 10) {
+                // Exact match against PHP for deterministic 10-digit prefixes (both generate_with_prefix and from_base).
+                if let Some(p) = prefix.filter(|p| p.len() == 10) {
                     let php_val = php_out["value"].as_str().expect("php value");
                     assert_eq!(rendered, php_val, "case {id}");
+                    let from_base = Ogm::from_base(p).expect("from_base");
+                    let from_base_rendered = if formatted {
+                        from_base.to_plus_format()
+                    } else {
+                        from_base.digits().to_owned()
+                    };
+                    assert_eq!(from_base_rendered, php_val, "case {id} (from_base)");
                 }
             }
         }

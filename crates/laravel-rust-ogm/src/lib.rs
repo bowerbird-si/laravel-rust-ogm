@@ -6,7 +6,8 @@
 //!
 //! # Accepted input forms
 //!
-//! [`Ogm::parse`] trims leading and trailing ASCII whitespace and accepts:
+//! [`Ogm::parse`] trims leading and trailing ASCII whitespace (`str::trim_ascii`: space, horizontal tab,
+//! newline, form feed, carriage return; a vertical tab is not trimmed) and accepts:
 //! - `+++XXX/XXXX/XXXXX+++` (plus-delimited structured format)
 //! - `***XXX/XXXX/XXXXX***` (asterisk-delimited structured format)
 //! - `XXX/XXXX/XXXXX` (slash-separated format without outer delimiters)
@@ -189,27 +190,23 @@ impl Ogm {
     ///
     /// # Errors
     ///
-    /// Returns [`OgmError::InvalidCharacters`] if `base` contains non-ASCII digits, or
-    /// [`OgmError::InvalidLength`] if `base.len() != 10`.
+    /// Returns [`OgmError::InvalidLength`] if `base.len() != 10`, then
+    /// [`OgmError::InvalidCharacters`] if `base` contains non-ASCII digits.
     pub fn from_base(base: &str) -> Result<Self, OgmError> {
         let bytes = base.as_bytes();
-        if !bytes.iter().all(u8::is_ascii_digit) {
-            return Err(OgmError::InvalidCharacters);
-        }
         if bytes.len() != 10 {
             return Err(OgmError::InvalidLength {
                 expected: 10,
                 actual: bytes.len(),
             });
         }
+        if !bytes.iter().all(u8::is_ascii_digit) {
+            return Err(OgmError::InvalidCharacters);
+        }
 
-        let mut buf = [0u8; 12];
-        buf[..10].copy_from_slice(bytes);
-        let checksum = compute_checksum(parse_u64_digits(&buf[..10]));
-        buf[10] = b'0' + (checksum / 10);
-        buf[11] = b'0' + (checksum % 10);
-
-        Ok(Self { digits: buf })
+        let mut base_digits = [0u8; 10];
+        base_digits.copy_from_slice(bytes);
+        Ok(Self::with_checksum(base_digits))
     }
 
     /// Generates a random valid OGM.
@@ -218,14 +215,7 @@ impl Ogm {
     #[must_use]
     pub fn generate() -> Self {
         let mut rng = rand::rng();
-        let mut buf = [0u8; 12];
-        for slot in &mut buf[..10] {
-            *slot = b'0' + rng.random_range(0..10u8);
-        }
-        let checksum = compute_checksum(parse_u64_digits(&buf[..10]));
-        buf[10] = b'0' + (checksum / 10);
-        buf[11] = b'0' + (checksum % 10);
-        Self { digits: buf }
+        Self::fill_from_prefix(b"", &mut rng)
     }
 
     /// Generates a valid OGM starting with `prefix` (0 to 10 ASCII digits).
@@ -234,7 +224,9 @@ impl Ogm {
     ///
     /// Non-ASCII-digit characters are checked before length, returning
     /// [`OgmError::InvalidPrefix`] if any character is not an ASCII digit and
-    /// [`OgmError::PrefixTooLong`] if `prefix.len() > 10`.
+    /// [`OgmError::PrefixTooLong`] if `prefix.len() > 10`. In PHP a prefix with a
+    /// leading space or a negative int is coerced into the reference (` 12345678939`,
+    /// `-123456789-39`); Rust rejects both with `InvalidPrefix`.
     ///
     /// # Errors
     ///
@@ -245,26 +237,36 @@ impl Ogm {
     }
 
     pub(crate) fn generate_with_rng<R: Rng + ?Sized>(prefix: &str, rng: &mut R) -> Result<Self, OgmError> {
-        let bytes = prefix.as_bytes();
-        if !bytes.iter().all(u8::is_ascii_digit) {
+        if !prefix.bytes().all(|b| b.is_ascii_digit()) {
             return Err(OgmError::InvalidPrefix);
         }
-        if bytes.len() > 10 {
+        if prefix.len() > 10 {
             return Err(OgmError::PrefixTooLong {
                 max: 10,
-                actual: bytes.len(),
+                actual: prefix.len(),
             });
         }
+        Ok(Self::fill_from_prefix(prefix.as_bytes(), rng))
+    }
 
-        let mut buf = [0u8; 12];
-        buf[..bytes.len()].copy_from_slice(bytes);
-        for slot in &mut buf[bytes.len()..10] {
+    /// Fills the remaining base digits after a validated prefix (`len <= 10`, ASCII digits)
+    /// using `rng` and appends the mod-97 checksum.
+    fn fill_from_prefix<R: Rng + ?Sized>(prefix: &[u8], rng: &mut R) -> Self {
+        let mut base = [0u8; 10];
+        base[..prefix.len()].copy_from_slice(prefix);
+        for slot in &mut base[prefix.len()..] {
             *slot = b'0' + rng.random_range(0..10u8);
         }
-        let checksum = compute_checksum(parse_u64_digits(&buf[..10]));
-        buf[10] = b'0' + (checksum / 10);
-        buf[11] = b'0' + (checksum % 10);
-        Ok(Self { digits: buf })
+        Self::with_checksum(base)
+    }
+    /// Completes a 10-digit base with its mod-97 check digits.
+    fn with_checksum(base: [u8; 10]) -> Self {
+        let mut digits = [0u8; 12];
+        digits[..10].copy_from_slice(&base);
+        let checksum = compute_checksum(parse_u64_digits(&base));
+        digits[10] = b'0' + checksum / 10;
+        digits[11] = b'0' + checksum % 10;
+        Self { digits }
     }
 
     /// Returns the 12 plain ASCII digits (`XXXXXXXXXXXX`).
@@ -272,8 +274,11 @@ impl Ogm {
     /// PHP equivalent: `Ruudvdd\OGM\Generator::generate(false)`.
     #[must_use]
     pub fn digits(&self) -> &str {
-        // SAFETY-FREE: `self.digits` is validated to contain only ASCII digits at construction.
-        core::str::from_utf8(&self.digits).unwrap_or("")
+        // Invariant: every constructor only stores ASCII digits, so this cannot fail.
+        match core::str::from_utf8(&self.digits) {
+            Ok(digits) => digits,
+            Err(_) => unreachable!("an Ogm always holds ASCII digits"),
+        }
     }
 
     /// Returns the first 10 base digits without the two-digit checksum.
@@ -449,14 +454,70 @@ mod tests {
     }
 
     #[test]
-    fn generate_with_rng_is_valid_and_preserves_prefix() {
-        let mut rng = StdRng::seed_from_u64(42);
+    fn generate_with_rng_fills_exact_digits_from_rng() {
+        // Known-answer test: StdRng::seed_from_u64(1) draws a deterministic stream, so a broken
+        // fill (such as always writing '0') fails immediately.
+        let mut rng = StdRng::seed_from_u64(1);
         let ogm = Ogm::generate_with_rng("0012", &mut rng).unwrap();
-        assert!(ogm.digits().starts_with("0012"));
-        assert!(digits_are_valid(ogm.digits()));
-        assert!(is_valid_structured(&ogm.to_plus_format()));
+        let expected_base = {
+            let mut r = StdRng::seed_from_u64(1);
+            let mut s = String::from("0012");
+            for _ in 0..6 {
+                s.push(char::from(b'0' + r.random_range(0..10u8)));
+            }
+            s
+        };
+        let base_num: u64 = expected_base.parse().unwrap();
+        let check = match (base_num % 97) as u8 {
+            0 => 97,
+            r => r,
+        };
+        let expected = format!("{expected_base}{check:02}");
+        assert_eq!(ogm.digits(), expected);
+        assert_ne!(&ogm.digits()[4..10], "000000");
     }
 
+    #[test]
+    fn from_base_errors_and_matches_php() {
+        assert_eq!(
+            Ogm::from_base("123456789x").unwrap_err(),
+            OgmError::InvalidCharacters
+        );
+        assert_eq!(
+            Ogm::from_base("123456789").unwrap_err(),
+            OgmError::InvalidLength {
+                expected: 10,
+                actual: 9
+            }
+        );
+        // Length is checked before characters, matching `from_digits`.
+        assert_eq!(
+            Ogm::from_base("1234567890x").unwrap_err(),
+            OgmError::InvalidLength {
+                expected: 10,
+                actual: 11
+            }
+        );
+        assert_eq!(Ogm::from_base("0909337554").unwrap().digits(), "090933755493");
+        assert_eq!(Ogm::from_base("0000000000").unwrap().digits(), "000000000097");
+        assert_eq!(Ogm::from_base("0000000001").unwrap().digits(), "000000000101");
+        assert_eq!(Ogm::from_base("9999999999").unwrap().digits(), "999999999948");
+    }
+
+    #[test]
+    fn generate_produces_varied_valid_references() {
+        let samples: Vec<Ogm> = (0..16).map(|_| Ogm::generate()).collect();
+        let unique: std::collections::HashSet<&str> = samples.iter().map(Ogm::digits).collect();
+        assert!(unique.len() > 1, "Ogm::generate() returned identical values");
+        for ogm in &samples {
+            let base: u64 = ogm.base().parse().unwrap();
+            let expected = match (base % 97) as u8 {
+                0 => 97,
+                r => r,
+            };
+            assert_eq!(ogm.checksum(), expected);
+        }
+    }
     #[cfg(feature = "serde")]
     #[test]
     fn serde_round_trip_validates() {

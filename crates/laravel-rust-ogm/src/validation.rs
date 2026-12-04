@@ -2,13 +2,13 @@
 
 use laravel::validation::{Field, InputValue, RuleError, ValidationRule};
 
-use crate::{Ogm, digits_are_valid, is_valid, is_valid_structured};
+use crate::{digits_are_valid, is_valid, is_valid_structured};
 
 /// Controls which input forms [`OgmRule`] accepts.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum OgmFormat {
-    /// Accepts any form supported by [`Ogm::parse`]: `+++XXX/XXXX/XXXXX+++`,
+    /// Accepts any form supported by [`crate::Ogm::parse`]: `+++XXX/XXXX/XXXXX+++`,
     /// `***XXX/XXXX/XXXXX***`, `XXX/XXXX/XXXXX`, and plain 12-digit strings.
     #[default]
     Any,
@@ -100,7 +100,6 @@ impl ValidationRule for OgmRule {
         if valid {
             Ok(())
         } else {
-            let _ = Ogm::parse;
             Err(RuleError::invalid(format!(
                 "The {} field must be a valid Belgian OGM payment reference.",
                 field.name

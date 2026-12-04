@@ -42,9 +42,11 @@ async fn ogm_rule_any_accepts_common_forms_and_rejects_invalid() {
         let input = PaymentAny {
             reference: invalid.to_owned(),
         };
+        let err = input.validate().await.unwrap_err();
         assert!(
-            input.validate().await.is_err(),
-            "expected invalid for {invalid:?}"
+            err.to_string()
+                .contains("The reference field must be a valid Belgian OGM payment reference."),
+            "unexpected message for {invalid:?}: {err}"
         );
     }
 }

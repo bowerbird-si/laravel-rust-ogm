@@ -78,7 +78,7 @@ id = "ogm.generate.prefix_type"
 upstream = "Generator::guardInputType (non-string/int/null or non-digit prefix)"
 status = "diverged"
 core = true
-reason = "Rust's &str parameter enforces string input at compile time, and non-ASCII-digit prefixes return OgmError::InvalidPrefix instead of PHP's % coercion warnings or TypeError."
+reason = "Rust's &str parameter enforces string input at compile time, and non-ASCII-digit prefixes return OgmError::InvalidPrefix (checked before PrefixTooLong), avoiding PHP's silent coercion of leading spaces and negative ints, % warnings/TypeError, and TooMuchDigits-before-coercion precedence."
 
 [[ability]]
 id = "ogm.validate.structured"

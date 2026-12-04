@@ -6,16 +6,18 @@ This page maps each ruudvdd/ogm call to its Rust equivalent and lists where the 
 
 | PHP | Rust |
 | --- | --- |
-| `(new Generator)->generate()` | `Ogm::generate().digits()` |
+| `(new Generator)->generate()` | `let ogm = Ogm::generate(); ogm.digits()` |
 | `(new Generator)->generate(true)` | `Ogm::generate().to_string()` |
-| `(new Generator)->generate(false, '2026')` | `Ogm::generate_with_prefix("2026")?.digits()` |
+| `(new Generator)->generate(false, '2026')` | `let ogm = Ogm::generate_with_prefix("2026")?; ogm.digits()` |
 | `(new Generator)->generate(true, '0909337554')` | `Ogm::from_base("0909337554")?.to_string()` |
 | `TooMuchDigits` exception | `Err(OgmError::PrefixTooLong { .. })` |
 | `(new Validator)->isValid($ogm)` | `is_valid_structured(ogm)` or `Ogm::from_structured(ogm)` |
 | `(new Validator)->digitsAreValid($number)` | `digits_are_valid(number)` or `Ogm::from_digits(number)` |
 | none | `Ogm::parse(input)` / `is_valid(input)`: any of the four forms, whitespace trimmed |
-| `bin/ogm generate [-c] [PREFIX]` | no CLI; call `Ogm::generate_with_prefix` |
-| `bin/ogm validate [-c] OGM` | no CLI; call `is_valid` or `Ogm::parse` |
+| `bin/ogm generate [PREFIX]` | no CLI; `Ogm::generate_with_prefix(prefix)?.to_string()` (formatted by default) |
+| `bin/ogm generate -c [PREFIX]` | no CLI; `let ogm = Ogm::generate_with_prefix(prefix)?; ogm.digits()` |
+| `bin/ogm validate OGM` | no CLI; `is_valid_structured(ogm)` |
+| `bin/ogm validate -c OGM` | no CLI; `digits_are_valid(digits)` |
 
 Rust returns an `Ogm` value instead of a string. Keep it as the type in your own code and format it
 when you display or store it.
@@ -30,6 +32,9 @@ Each one is a `diverged` row in the package's `parity.toml`.
   `"+++090/9337/55493+++\n"`. `from_structured` rejects it; `Ogm::parse` trims it.
 - **Only ASCII digits.** PHP's `digitsAreValid` casts with `(int)`, so `abcdefghij97` passes. Rust
   returns `OgmError::InvalidCharacters`.
-- **Prefix type.** PHP takes a string, int or `null` and fails at run time for anything else. Rust takes
-  `&str`, and a non-digit character returns `OgmError::InvalidPrefix`. Use `Ogm::generate()` for no prefix.
+- **Prefix type and coercion.** PHP takes a string, int or `null` and throws `InvalidArgumentException` for
+  other types, but silently coerces leading spaces (`" 123456789"` → `" 12345678939"`) and negative integers
+  (`-123456789` → `"-123456789-39"`) without warning, and throws `TooMuchDigits` before coercion on
+  overlength non-digit prefixes (`"1234567890x"`). Rust takes `&str`, checks ASCII digits before length,
+  and returns `OgmError::InvalidPrefix` for any non-digit character. Use `Ogm::generate()` for no prefix.
 - **No CLI.** The crate is a library only.

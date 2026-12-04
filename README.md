@@ -120,10 +120,12 @@ Each difference is a `diverged` row in [`parity.toml`](parity.toml), with tests 
 - **Plain digits must be 12 ASCII digits.** PHP's `digitsAreValid` only checks the length and then casts
   with `(int)`, so a string such as `abcdefghij97` can pass. `from_digits` returns `InvalidCharacters`.
 - **Prefixes are `&str` of ASCII digits.** PHP's `Generator::generate` takes a string, int or `null` and
-  throws `InvalidArgumentException` for other types; non-digit strings produce warnings or errors from PHP's
-  arithmetic. In Rust the type is checked at compile time, and `generate_with_prefix` returns
-  `OgmError::InvalidPrefix` for any non-digit character. `generate()` replaces the `null` prefix, and a
-  prefix longer than 10 digits returns `OgmError::PrefixTooLong` (PHP's `TooMuchDigits`).
+  throws `InvalidArgumentException` for other types, but silently coerces leading spaces (`" 123456789"` →
+  `" 12345678939"`) and negative integers (`-123456789` → `"-123456789-39"`) without warning, and throws
+  `TooMuchDigits` before coercion on overlength non-digit prefixes (`"1234567890x"`). In Rust the type is
+  checked at compile time, and `generate_with_prefix` checks ASCII digits before length, returning
+  `OgmError::InvalidPrefix` for any non-digit character and `OgmError::PrefixTooLong` (PHP's
+  `TooMuchDigits`) for more than 10 digits. `generate()` replaces the `null` prefix.
 - **No command-line tool.** PHP ships `bin/ogm generate` and `bin/ogm validate`. This crate is a library
   only; the quick start shows the equivalent calls.
 
@@ -155,7 +157,7 @@ There is no configuration. The [guide](docs/index.md) has more examples and a PH
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-9 tests · 54 PHP fixtures (counted by `kit readme`)
+11 tests · 54 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing
