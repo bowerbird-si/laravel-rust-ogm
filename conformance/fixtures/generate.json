@@ -141,6 +141,12 @@
                 "error": "Ruudvdd\\OGM\\Exception\\TooMuchDigits",
                 "message": "You can't provide more than 10 digits to generate an OGM"
             }
+        },
+        {
+            "id": "generate-plain-positive-int-prefix",
+            "out": {
+                "value": "202627646509"
+            }
         }
     ]
 }
