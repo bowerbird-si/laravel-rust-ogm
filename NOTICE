@@ -1,0 +1,10 @@
+laravel-rust-ogm
+Copyright (c) 2026 Bowerbird SI. MIT License (see LICENSE).
+
+This software reproduces the behaviour of, and may include code ported from, the following project.
+Its licence notice follows.
+
+--------------------------------------------------------------------------------
+ruudvdd/ogm 0.2.0
+https://github.com/ruudvdd/ogm
+MIT License. Copy the upstream LICENSE text here, unchanged.

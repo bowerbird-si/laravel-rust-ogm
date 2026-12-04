@@ -1,0 +1,20 @@
+[package]
+name = "laravel-rust-ogm"
+description = "Rust port of ruudvdd/ogm: TODO: one sentence on what laravel-rust-ogm does. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-ogm"
+readme = "README.md"
+keywords = ["laravel", "ogm", "ruudvdd"]
+categories = ["web-programming"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
