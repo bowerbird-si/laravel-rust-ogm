@@ -12,7 +12,7 @@ This folder holds the PHP parity oracle for `laravel-rust-ogm` (and follower por
 ## Fixture count rule
 
 `[fixtures] count` in `parity.toml` is the total number of entries across all `cases` arrays in
-`conformance/fixtures/*.json` (`33` in `validate.json` + `21` in `generate.json` = `54`).
+`conformance/fixtures/*.json` (`33` in `validate.json` + `22` in `generate.json` = `55`).
 
 ## Regenerating
 

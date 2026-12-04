@@ -185,8 +185,24 @@ fn conformance_generate_matches_php_and_documents_divergences() {
                     "case {id}"
                 );
             }
+            "generate-plain-positive-int-prefix" => {
+                // PHP concatenates an int prefix as decimal digits; the port takes those digits as a &str.
+                let php_val = php_out["value"].as_str().expect("php value");
+                let prefix = case["prefix"].as_i64().expect("int prefix").to_string();
+                assert!(php_val.starts_with(&prefix), "case {id}: {php_val}");
+                let ogm = Ogm::generate_with_prefix(&prefix)
+                    .unwrap_or_else(|e| panic!("case {id}: unexpected error {e}"));
+                assert!(ogm.digits().starts_with(&prefix), "case {id}");
+                assert_eq!(ogm.digits().len(), php_val.len(), "case {id}");
+            }
             _ => {
-                let prefix = case["prefix"].as_str();
+                // Only a null or string prefix reaches this arm; any other JSON type needs its own
+                // branch above, so a case can never pass vacuously.
+                let prefix = match case.get("prefix") {
+                    None | Some(serde_json::Value::Null) => None,
+                    Some(serde_json::Value::String(p)) => Some(p.as_str()),
+                    other => panic!("case {id}: prefix {other:?} needs its own branch"),
+                };
                 let ogm = match prefix {
                     None => Ogm::generate(),
                     Some(p) => Ogm::generate_with_prefix(p)
