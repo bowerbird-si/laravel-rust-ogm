@@ -38,12 +38,6 @@
             "license": [
                 "MIT"
             ],
-            "authors": [
-                {
-                    "name": "Ruud Van den Dungen",
-                    "email": "ruudvandendungen@gmail.com"
-                }
-            ],
             "description": "Package to validate and generate Belgian OGMs",
             "keywords": [
                 "Bank",

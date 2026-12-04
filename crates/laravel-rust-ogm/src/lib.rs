@@ -422,6 +422,17 @@ mod tests {
     use super::*;
 
     #[test]
+    fn invalid_checksum_names_both_check_digits() {
+        assert_eq!(
+            Ogm::from_digits("090933755494").unwrap_err(),
+            OgmError::InvalidChecksum {
+                expected: 93,
+                actual: 94,
+            }
+        );
+    }
+
+    #[test]
     fn parse_accepts_common_forms() {
         let a = Ogm::parse("+++090/9337/55493+++").unwrap();
         let b = Ogm::parse("***090/9337/55493***").unwrap();
