@@ -1,6 +1,6 @@
 # laravel-rust-ogm
 
-TODO: one sentence on what laravel-rust-ogm does.
+Rust port of ruudvdd/ogm: generate, parse, validate, and format Belgian structured payment references (OGM/VCS) for Laravel for Rust.
 
 This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/f511c069afdf3e765eaa38113a3fc894869b9dc9/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the

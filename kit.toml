@@ -10,7 +10,7 @@ name = "laravel-rust-ogm"
 slug = "ogm"
 language = "rust"
 kind = "port"
-description = "Rust port of ruudvdd/ogm: TODO: one sentence on what laravel-rust-ogm does."
+description = "Rust port of ruudvdd/ogm: generate and validate Belgian structured payment references (OGM/VCS) for Laravel for Rust. Community package, not affiliated with Laravel."
 status = "pre-release"          # pre-release until the first release, then alpha | beta | stable
 laravel = true
 maintenance = "active"          # active | maintenance | unmaintained
@@ -24,7 +24,7 @@ scorecard_badge = false         # true once an OpenSSF Scorecard report is publi
 
 [ci]
 services = []                   # postgres, redis, mysql: started by `kit ci` in CI
-run_examples = []               # examples to run, not just build
+run_examples = ["quickstart"]
 
 [ci.env]
 # TEST_DATABASE_URL = "{postgres_url}"

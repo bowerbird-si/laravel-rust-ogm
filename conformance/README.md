@@ -1,22 +1,22 @@
-# Conformance
+# Conformance fixtures
 
-PHP is the oracle. The pinned PHP project in `php/` runs every case in `cases/` through
-ruudvdd/ogm and writes the results to `fixtures/`. The Rust tests compare the package's
-output with those fixtures.
+This folder holds the PHP parity oracle for `laravel-rust-ogm` (and follower ports such as
+`laravel-go-ogm`), pinned to `ruudvdd/ogm@0.2.0`.
 
-```text
-conformance/
-├── cases/       inputs, one case per call or scenario, each with a stable id
-├── php/         the Composer project that pins ruudvdd/ogm 0.2.0
-├── fixtures/    PHP's output, generated and committed, with provenance
-└── generate.sh  the regeneration command named in parity.toml
-```
+## Layout
 
-Regenerate in the pinned image (`[environment] image` in `parity.toml`), then compare:
+- `php/`: Composer project pinning `ruudvdd/ogm` and `generate.php` runner.
+- `cases/`: Input cases grouped by behaviour (`validate.json`, `generate.json`).
+- `fixtures/`: Generated PHP outputs with provenance headers. Never edit by hand.
+
+## Fixture count rule
+
+`[fixtures] count` in `parity.toml` is the total number of entries across all `cases` arrays in
+`conformance/fixtures/*.json` (`33` in `validate.json` + `21` in `generate.json` = `54`).
+
+## Regenerating
 
 ```sh
 scripts/kit parity regenerate
-scripts/kit parity check     # fails if the committed fixtures differ from what PHP generates
+scripts/kit parity check
 ```
-
-Never edit a fixture by hand. The php-parity skill describes cases, diffs and differences from PHP.

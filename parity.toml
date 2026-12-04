@@ -5,7 +5,7 @@ schema = 1
 [upstream]
 package = "ruudvdd/ogm"
 version = "0.2.0"
-commit = "70ad9dde124ff51b314fe487ecaad37e061018ef"     # the full commit SHA of that release
+commit = "70ad9dde124ff51b314fe487ecaad37e061018ef"
 license = "MIT"
 url = "https://github.com/ruudvdd/ogm"
 
@@ -23,19 +23,85 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 54
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-04
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of ruudvdd/ogm"
-status = "planned"
+id = "ogm.generate.plain"
+upstream = "Generator::generate(false)"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-ogm/tests/conformance.rs::conformance_generate_matches_php_and_documents_divergences",
+  "conformance/cases/generate.json#generate-plain-10-digits",
+  "conformance/cases/generate.json#generate-plain-no-prefix",
+]
+
+[[ability]]
+id = "ogm.generate.formatted"
+upstream = "Generator::generate(true)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-ogm/tests/conformance.rs::conformance_generate_matches_php_and_documents_divergences",
+  "conformance/cases/generate.json#generate-formatted-10-digits",
+  "conformance/cases/generate.json#generate-formatted-no-prefix",
+]
+
+[[ability]]
+id = "ogm.generate.prefix"
+upstream = "Generator::generate($formatted, $prefix)"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-ogm/tests/conformance.rs::conformance_generate_matches_php_and_documents_divergences",
+  "conformance/cases/generate.json#generate-plain-short-leading-zero-prefix",
+  "conformance/cases/generate.json#generate-formatted-short-leading-zero-prefix",
+]
+
+[[ability]]
+id = "ogm.generate.prefix_too_long"
+upstream = "Ruudvdd\\OGM\\Exception\\TooMuchDigits"
+status = "covered"
+core = true
+tests = [
+  "crates/laravel-rust-ogm/tests/conformance.rs::conformance_generate_matches_php_and_documents_divergences",
+  "conformance/cases/generate.json#generate-error-too-many-digits",
+]
+
+[[ability]]
+id = "ogm.generate.prefix_type"
+upstream = "Generator::guardInputType (non-string/int/null or non-digit prefix)"
+status = "diverged"
+core = true
+reason = "Rust's &str parameter enforces string input at compile time, and non-ASCII-digit prefixes return OgmError::InvalidPrefix instead of PHP's % coercion warnings or TypeError."
+
+[[ability]]
+id = "ogm.validate.structured"
+upstream = "Validator::isValid($ogm)"
+status = "diverged"
+core = true
+reason = "Accepts both +++XXX/XXXX/XXXXX+++ and ***XXX/XXXX/XXXXX*** (fixing PHP's str_replace bug that rejects ***...***), and rejects trailing newlines in strict mode."
+
+[[ability]]
+id = "ogm.validate.digits"
+upstream = "Validator::digitsAreValid($number)"
+status = "diverged"
+core = true
+reason = "Strictly requires 12 ASCII digits, fixing PHP's (int) cast coercion that accepts non-digit strings like abcdefghij97."
+
+[[ability]]
+id = "ogm.cli.generate"
+upstream = "bin/ogm generate [-c] [PREFIX]"
+status = "diverged"
+reason = "Library crate for Laravel for Rust; no standalone CLI binary is shipped."
+
+[[ability]]
+id = "ogm.cli.validate"
+upstream = "bin/ogm validate [-c] OGM"
+status = "diverged"
+reason = "Library crate for Laravel for Rust; no standalone CLI binary is shipped."

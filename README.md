@@ -1,13 +1,16 @@
 # laravel-rust-ogm
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-ogm/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-ogm/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: partial](https://img.shields.io/badge/parity-partial%20%C2%B7%200%20fixtures-yellow?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-ogm/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-ogm/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2054%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
 <!-- /kit:badges -->
 
-Rust port of [`ruudvdd/ogm`](https://github.com/ruudvdd/ogm): TODO: one sentence on what laravel-rust-ogm does.
+Rust port of [`ruudvdd/ogm`](https://github.com/ruudvdd/ogm): generate, parse and validate Belgian
+structured payment references (OGM/VCS, "gestructureerde mededeling"), with a validation rule for
+Laravel for Rust.
 
-It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
-that PHP itself generates.
+An OGM is 12 digits: a 10-digit base followed by its mod-97 check (a remainder of 0 is written as 97).
+On invoices it is usually written `+++090/9337/55493+++`. The core types work in any Rust program; the
+validation rule needs Laravel for Rust. Behaviour is tested against fixtures that PHP itself generates.
 
 **Status:** in development, not released yet.
 
@@ -19,15 +22,76 @@ laravel-rust-ogm = { git = "https://github.com/bowerbird-si/laravel-rust-ogm" }
 ```
 
 ```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+//! Quick start example for `laravel-rust-ogm`.
 
-fn main() {
-    println!("laravel-rust-ogm {}", laravel_rust_ogm::version());
+use laravel_rust_ogm::{Ogm, digits_are_valid, is_valid, is_valid_structured};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Parse any common input form.
+    let ogm = Ogm::parse("+++090/9337/55493+++")?;
+    println!("Parsed: {} (digits: {})", ogm, ogm.digits());
+
+    // Generate a new random OGM or one with a fixed prefix (up to 10 digits).
+    let random = Ogm::generate();
+    let prefixed = Ogm::generate_with_prefix("2026")?;
+    println!("Random:   {random}");
+    println!("Prefixed: {prefixed}");
+
+    // Validate using the top-level helpers.
+    assert!(is_valid("090/9337/55493"));
+    assert!(is_valid_structured("***090/9337/55493***"));
+    assert!(digits_are_valid("090933755493"));
+
+    Ok(())
 }
 ```
 
-The same program is [`crates/laravel-rust-ogm/examples/quickstart.rs`](crates/laravel-rust-ogm/examples/quickstart.rs);
+This is [`crates/laravel-rust-ogm/examples/quickstart.rs`](crates/laravel-rust-ogm/examples/quickstart.rs);
 CI builds and runs it.
+
+### Accepted input forms
+
+`Ogm::parse` (and `FromStr`, `is_valid`, the serde `Deserialize` impl) trims leading and trailing ASCII
+whitespace, then accepts any of these forms:
+
+| Form | Example |
+| --- | --- |
+| `+++XXX/XXXX/XXXXX+++` | `+++090/9337/55493+++` |
+| `***XXX/XXXX/XXXXX***` | `***090/9337/55493***` |
+| `XXX/XXXX/XXXXX` | `090/9337/55493` |
+| `XXXXXXXXXXXX` | `090933755493` |
+
+Mixed delimiters such as `+++090/9337/55493***` are rejected. When you need one form only, use the strict
+constructors, which trim nothing:
+
+| Rust | Accepts | PHP equivalent |
+| --- | --- | --- |
+| `Ogm::from_structured` / `is_valid_structured` | `+++XXX/XXXX/XXXXX+++` or `***XXX/XXXX/XXXXX***` | `Validator::isValid` |
+| `Ogm::from_digits` / `digits_are_valid` | exactly 12 ASCII digits | `Validator::digitsAreValid` |
+
+An `Ogm` formats itself with `to_plus_format()` (also its `Display`), `to_asterisk_format()`,
+`to_slash_format()` and `digits()`.
+
+### Validation rule
+
+With the default `laravel` feature, `OgmRule` validates request input:
+
+```rust
+use laravel::validation::Validate;
+use laravel_rust_ogm::OgmRule;
+use serde::Serialize;
+
+#[derive(Serialize, Validate)]
+struct Payment {
+    #[validate(OgmRule::new())] // OgmFormat::Any: every form above
+    reference: String,
+}
+```
+
+`OgmRule::structured()` accepts only `+++…+++` and `***…***`; `OgmRule::plain()` accepts only 12 digits.
+A missing field or a blank string passes unless the field is also `required`, as with Laravel's own rules.
+Non-blank invalid strings and non-string values fail with "The reference field must be a valid Belgian OGM
+payment reference."
 
 ## PHP parity
 
@@ -36,7 +100,7 @@ Follows [ruudvdd/ogm](https://github.com/ruudvdd/ogm) 0.2.0 (commit `70ad9dde124
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 1 | 0 | 0 | 1 | 0 | 2026-12-04 |
+| full | 9 | 4 | 5 | 0 | 54 | 2026-12-04 |
 
 Fixtures are generated by PHP itself: PHP 8.4, ruudvdd/ogm 0.2.0.
 
@@ -45,22 +109,53 @@ Every ability is listed in [`parity.toml`](parity.toml), with the tests that cov
 
 ## Differences from PHP
 
-None yet. Every deliberate difference is listed here, with its reason.
+Each difference is a `diverged` row in [`parity.toml`](parity.toml), with tests that pin the Rust behaviour.
+
+- **`***XXX/XXXX/XXXXX***` is accepted.** PHP's `Validator::isValid` documents both delimiters, but it
+  rewrites `+++` to `***` and then requires exactly two replacements, so an asterisk-delimited reference
+  always fails. `Ogm::from_structured` and `is_valid_structured` accept both.
+- **Strict structured checks reject a trailing newline.** PHP's regex ends in `$`, which also matches before
+  a final `\n`, so `isValid("+++090/9337/55493+++\n")` is `true`. `from_structured` returns
+  `InvalidFormat`. `Ogm::parse` still trims whitespace if you want lenient input.
+- **Plain digits must be 12 ASCII digits.** PHP's `digitsAreValid` only checks the length and then casts
+  with `(int)`, so a string such as `abcdefghij97` can pass. `from_digits` returns `InvalidCharacters`.
+- **Prefixes are `&str` of ASCII digits.** PHP's `Generator::generate` takes a string, int or `null` and
+  throws `InvalidArgumentException` for other types; non-digit strings produce warnings or errors from PHP's
+  arithmetic. In Rust the type is checked at compile time, and `generate_with_prefix` returns
+  `OgmError::InvalidPrefix` for any non-digit character. `generate()` replaces the `null` prefix, and a
+  prefix longer than 10 digits returns `OgmError::PrefixTooLong` (PHP's `TooMuchDigits`).
+- **No command-line tool.** PHP ships `bin/ogm generate` and `bin/ogm validate`. This crate is a library
+  only; the quick start shows the equivalent calls.
 
 ## Installation and configuration
 
-See the [guide](docs/index.md).
+Add the crate as in the quick start. Features:
+
+| Feature | Default | What it adds |
+| --- | --- | --- |
+| `laravel` | yes | `OgmRule` and `OgmFormat`, for Laravel for Rust validation |
+| `serde` | yes | `Serialize` (as `+++XXX/XXXX/XXXXX+++`) and `Deserialize` (through `Ogm::parse`) |
+
+The core (`Ogm`, `OgmError` and the `is_valid*` helpers) does not need Laravel for Rust. To use it in any
+Rust program:
+
+```toml
+[dependencies]
+laravel-rust-ogm = { git = "https://github.com/bowerbird-si/laravel-rust-ogm", default-features = false }
+```
+
+There is no configuration. The [guide](docs/index.md) has more examples and a PHP-to-Rust table.
 
 ## Compatibility
 
 <!-- kit:compatibility -->
 | Crate | Framework | MSRV |
 | --- | --- | --- |
-| `laravel-rust-ogm` | none | 1.99 |
+| `laravel-rust-ogm` | `laravel-rust` 0.2 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-1 tests · 0 PHP fixtures (counted by `kit readme`)
+9 tests · 54 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing
@@ -72,7 +167,8 @@ sure, open an issue first.
 
 ## Credits
 
-Based on [ruudvdd/ogm](https://github.com/ruudvdd/ogm). Its licence notice is in [NOTICE](NOTICE).
+Based on [ruudvdd/ogm](https://github.com/ruudvdd/ogm), MIT licensed. Its licence notice is in
+[NOTICE](NOTICE).
 
 ## Status and licence
 
