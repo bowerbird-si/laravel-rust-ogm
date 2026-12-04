@@ -1,7 +1,7 @@
 # laravel-rust-ogm
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-ogm/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-ogm/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2055%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-ogm/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-ogm/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-ogm?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-ogm) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-ogm?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-ogm) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2055%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
 <!-- /kit:badges -->
 
 Rust port of [`ruudvdd/ogm`](https://github.com/ruudvdd/ogm): generate, parse and validate Belgian
@@ -12,13 +12,13 @@ An OGM is 12 digits: a 10-digit base followed by its mod-97 check (a remainder o
 On invoices it is usually written `+++090/9337/55493+++`. The core types work in any Rust program; the
 validation rule needs Laravel for Rust. Behaviour is tested against fixtures that PHP itself generates.
 
-**Status:** in development, not released yet.
+**Status:** alpha. The first release is 0.1.0.
 
 ## Quick start
 
 ```toml
 [dependencies]
-laravel-rust-ogm = { git = "https://github.com/bowerbird-si/laravel-rust-ogm" }
+laravel-rust-ogm = "0.1"
 ```
 
 ```rust
@@ -148,7 +148,7 @@ Rust program:
 
 ```toml
 [dependencies]
-laravel-rust-ogm = { git = "https://github.com/bowerbird-si/laravel-rust-ogm", default-features = false }
+laravel-rust-ogm = { version = "0.1", default-features = false }
 ```
 
 There is no configuration. The [guide](docs/index.md) has more examples and a PHP-to-Rust table.

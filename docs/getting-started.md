@@ -6,7 +6,7 @@ This page shows how to install laravel-rust-ogm, parse and generate OGM referenc
 
 ```toml
 [dependencies]
-laravel-rust-ogm = { git = "https://github.com/bowerbird-si/laravel-rust-ogm" }
+laravel-rust-ogm = "0.1"
 ```
 
 The default features are `laravel` (the `OgmRule` validation rule) and `serde`. Outside a Laravel for Rust
@@ -14,7 +14,7 @@ app, turn them off; `Ogm`, `OgmError` and the `is_valid*` helpers still work:
 
 ```toml
 [dependencies]
-laravel-rust-ogm = { git = "https://github.com/bowerbird-si/laravel-rust-ogm", default-features = false }
+laravel-rust-ogm = { version = "0.1", default-features = false }
 ```
 
 ## Parse
