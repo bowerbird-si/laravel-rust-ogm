@@ -32,7 +32,7 @@ verified = 2026-12-04
 
 [[ability]]
 id = "ogm.generate.plain"
-upstream = "Generator::generate(false)"
+upstream = "Generator::generate(false): exact for a 10-digit prefix; the random fill matches by shape, prefix and mod-97"
 status = "covered"
 core = true
 tests = [
@@ -43,7 +43,7 @@ tests = [
 
 [[ability]]
 id = "ogm.generate.formatted"
-upstream = "Generator::generate(true)"
+upstream = "Generator::generate(true): exact for a 10-digit prefix; the random fill matches by shape, prefix and mod-97"
 status = "covered"
 core = true
 tests = [
@@ -54,13 +54,15 @@ tests = [
 
 [[ability]]
 id = "ogm.generate.prefix"
-upstream = "Generator::generate($formatted, $prefix)"
+upstream = "Generator::generate($formatted, $prefix): exact for a 10-digit prefix; shorter prefixes match by shape, prefix and mod-97"
 status = "covered"
 core = true
 tests = [
   "crates/laravel-rust-ogm/tests/conformance.rs::conformance_generate_matches_php_and_documents_divergences",
+  "crates/laravel-rust-ogm/tests/conformance.rs::generate_with_prefix_varies_between_calls",
   "conformance/cases/generate.json#generate-plain-short-leading-zero-prefix",
   "conformance/cases/generate.json#generate-formatted-short-leading-zero-prefix",
+  "conformance/cases/generate.json#generate-plain-positive-int-prefix",
 ]
 
 [[ability]]

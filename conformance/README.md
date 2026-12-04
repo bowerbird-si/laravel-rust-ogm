@@ -14,6 +14,13 @@ This folder holds the PHP parity oracle for `laravel-rust-ogm` (and follower por
 `[fixtures] count` in `parity.toml` is the total number of entries across all `cases` arrays in
 `conformance/fixtures/*.json` (`33` in `validate.json` + `22` in `generate.json` = `55`).
 
+## Randomness
+
+`generate.php` seeds PHP's `mt_rand` with the case's `seed` so the fixtures are deterministic. The random
+fill of a prefix shorter than 10 digits is never compared digit for digit: ports check the prefix, the
+shape and the mod-97 check of PHP's output and of their own. A 10-digit prefix leaves nothing random, so
+those cases are compared byte for byte.
+
 ## Regenerating
 
 ```sh

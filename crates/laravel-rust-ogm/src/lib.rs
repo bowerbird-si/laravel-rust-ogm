@@ -50,11 +50,11 @@ pub use validation::{OgmFormat, OgmRule};
 #[non_exhaustive]
 pub enum OgmError {
     /// The input did not have the expected length in bytes.
-    #[error("invalid OGM length: expected {expected} digits, got {actual}")]
+    #[error("invalid OGM length: expected {expected} bytes, got {actual}")]
     InvalidLength {
-        /// Expected number of digits.
+        /// Expected length in bytes (12 for a plain reference, 10 for a base).
         expected: usize,
-        /// Actual length encountered.
+        /// Actual length in bytes.
         actual: usize,
     },
 

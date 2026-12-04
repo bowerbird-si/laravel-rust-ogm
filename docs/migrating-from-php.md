@@ -22,6 +22,9 @@ This page maps each ruudvdd/ogm call to its Rust equivalent and lists where the 
 Rust returns an `Ogm` value instead of a string. Keep it as the type in your own code and format it
 when you display or store it.
 
+The random digits are not the same: PHP's `mt_rand` sequence is not reproduced. A 10-digit prefix gives
+the same reference as PHP; with a shorter prefix the prefix, the shape and the check digits match.
+
 ## Differences
 
 Each one is a `diverged` row in the package's `parity.toml`.

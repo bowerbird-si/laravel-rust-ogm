@@ -35,6 +35,40 @@ fn fixture_map(group: &str) -> HashMap<String, Value> {
         .collect()
 }
 
+/// Checks a rendered reference without the crate's own validator: the canonical shape when
+/// `formatted`, the prefix, and the mod-97 check computed independently.
+fn assert_canonical(id: &str, origin: &str, value: &str, prefix: Option<&str>, formatted: bool) {
+    let digits = if formatted {
+        let bytes = value.as_bytes();
+        assert_eq!(bytes.len(), 20, "case {id} ({origin}): {value:?}");
+        assert!(
+            value.starts_with("+++") && value.ends_with("+++") && bytes[6] == b'/' && bytes[11] == b'/',
+            "case {id} ({origin}): {value:?} is not +++XXX/XXXX/XXXXX+++"
+        );
+        format!("{}{}{}", &value[3..6], &value[7..11], &value[12..17])
+    } else {
+        value.to_owned()
+    };
+    assert_eq!(digits.len(), 12, "case {id} ({origin}): {value:?}");
+    assert!(
+        digits.bytes().all(|b| b.is_ascii_digit()),
+        "case {id} ({origin}): {value:?}"
+    );
+    if let Some(p) = prefix {
+        assert!(
+            digits.starts_with(p),
+            "case {id} ({origin}): {value:?} does not start with {p:?}"
+        );
+    }
+    let base: u64 = digits[..10].parse().expect("10-digit base");
+    let expected_check = match base % 97 {
+        0 => 97,
+        r => r,
+    };
+    let actual_check: u64 = digits[10..12].parse().expect("2-digit check");
+    assert_eq!(actual_check, expected_check, "case {id} ({origin}): {value:?}");
+}
+
 #[test]
 fn conformance_validate_matches_php_and_documents_divergences() {
     let cases_doc = load_json(&conformance_dir().join("cases").join("validate.json"));
@@ -189,11 +223,10 @@ fn conformance_generate_matches_php_and_documents_divergences() {
                 // PHP concatenates an int prefix as decimal digits; the port takes those digits as a &str.
                 let php_val = php_out["value"].as_str().expect("php value");
                 let prefix = case["prefix"].as_i64().expect("int prefix").to_string();
-                assert!(php_val.starts_with(&prefix), "case {id}: {php_val}");
+                assert_canonical(id, "php", php_val, Some(&prefix), formatted);
                 let ogm = Ogm::generate_with_prefix(&prefix)
                     .unwrap_or_else(|e| panic!("case {id}: unexpected error {e}"));
-                assert!(ogm.digits().starts_with(&prefix), "case {id}");
-                assert_eq!(ogm.digits().len(), php_val.len(), "case {id}");
+                assert_canonical(id, "rust", ogm.digits(), Some(&prefix), formatted);
             }
             _ => {
                 // Only a null or string prefix reaches this arm; any other JSON type needs its own
@@ -203,49 +236,29 @@ fn conformance_generate_matches_php_and_documents_divergences() {
                     Some(serde_json::Value::String(p)) => Some(p.as_str()),
                     other => panic!("case {id}: prefix {other:?} needs its own branch"),
                 };
+
+                // PHP's output is an oracle for every case, random fill included: shape, prefix
+                // and check digits must hold for it too. (PHP seeds mt_rand with the case's seed;
+                // the port does not reproduce that sequence, so the random digits differ.)
+                let php_val = php_out["value"]
+                    .as_str()
+                    .unwrap_or_else(|| panic!("case {id}: PHP returned {php_out}"));
+                assert_canonical(id, "php", php_val, prefix, formatted);
+
                 let ogm = match prefix {
                     None => Ogm::generate(),
                     Some(p) => Ogm::generate_with_prefix(p)
                         .unwrap_or_else(|e| panic!("case {id}: unexpected error {e}")),
                 };
-
                 let rendered = if formatted {
                     ogm.to_plus_format()
                 } else {
                     ogm.digits().to_owned()
                 };
-
-                if let Some(p) = prefix {
-                    assert!(
-                        ogm.digits().starts_with(p),
-                        "case {id}: generated {} does not start with {p:?}",
-                        ogm.digits()
-                    );
-                }
-
-                // Independently verify mod-97 checksum and shape (not via Rust's own validator).
-                let digits = ogm.digits();
-                assert_eq!(digits.len(), 12, "case {id}");
-                assert!(digits.bytes().all(|b| b.is_ascii_digit()), "case {id}");
-                let base: u64 = digits[..10].parse().expect("10-digit base");
-                let expected_check = match base % 97 {
-                    0 => 97,
-                    r => r,
-                };
-                let actual_check: u64 = digits[10..12].parse().expect("2-digit check");
-                assert_eq!(actual_check, expected_check, "case {id}: {digits}");
-
-                if formatted {
-                    assert_eq!(rendered.len(), 20, "case {id}");
-                    assert!(
-                        rendered.starts_with("+++") && rendered.ends_with("+++"),
-                        "case {id}"
-                    );
-                }
+                assert_canonical(id, "rust", &rendered, prefix, formatted);
 
                 // Exact match against PHP for deterministic 10-digit prefixes (both generate_with_prefix and from_base).
                 if let Some(p) = prefix.filter(|p| p.len() == 10) {
-                    let php_val = php_out["value"].as_str().expect("php value");
                     assert_eq!(rendered, php_val, "case {id}");
                     let from_base = Ogm::from_base(p).expect("from_base");
                     let from_base_rendered = if formatted {
@@ -258,4 +271,16 @@ fn conformance_generate_matches_php_and_documents_divergences() {
             }
         }
     }
+}
+
+#[test]
+fn generate_with_prefix_varies_between_calls() {
+    // Eight calls that all returned the same random digits would pass a prefix check, so the
+    // public generator must vary: the free digits of 8 prefixed references are not all equal.
+    let mut seen = std::collections::HashSet::new();
+    for _ in 0..8 {
+        let ogm = Ogm::generate_with_prefix("0012").expect("valid prefix");
+        seen.insert(ogm.digits()[4..].to_owned());
+    }
+    assert!(seen.len() > 1, "the random digits repeat: {seen:?}");
 }
