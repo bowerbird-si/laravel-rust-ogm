@@ -165,6 +165,12 @@ There is no configuration. The [guide](docs/index.md) has more examples and a PH
 18 tests · 55 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
+<!-- kit:related -->
+## Related packages
+
+- [`laravel-go-ogm`](https://github.com/bowerbird-si/laravel-go-ogm) ([docs](https://oss.bowerbird.si/go-ogm/)): the Go version of this package.
+<!-- /kit:related -->
+
 ## Contributing
 
 Issues and pull requests are welcome, of any size: bug reports, failing test cases, docs fixes, new
