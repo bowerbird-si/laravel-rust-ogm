@@ -3,7 +3,7 @@
 
 tagline = "Belgian structured payment references (OGM/VCS) for Laravel for Rust."
 lead = "Port of ruudvdd/ogm 0.2.0, tested against 55 PHP-generated fixtures. An `Ogm` is always 12 digits with a correct mod-97 check: parse any common input form, generate references with an optional prefix, and validate request input with `OgmRule`."
-install = "cargo add laravel-rust-ogm@0.1"
+install = "cargo add laravel-rust-ogm"
 
 [[feature]]
 title = "Always valid"

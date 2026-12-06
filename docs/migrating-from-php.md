@@ -2,6 +2,24 @@
 
 This page maps each ruudvdd/ogm call to its Rust equivalent and lists where the Rust behaviour differs on purpose.
 
+## Before and after
+
+PHP (`ruudvdd/ogm`):
+
+```php
+$reference = (new Generator())->generate(true, '0909337554');
+$valid = (new Validator())->isValid($reference);
+```
+
+Rust (`laravel-rust-ogm`):
+
+```rust
+use laravel_rust_ogm::{Ogm, is_valid_structured};
+
+let reference = Ogm::from_base("0909337554")?.to_string();
+let valid = is_valid_structured(&reference);
+```
+
 ## Calls
 
 | PHP | Rust |
@@ -43,3 +61,9 @@ Each one is a `diverged` row in the package's `parity.toml`.
   overlength non-digit prefixes (`"1234567890x"`). Rust takes `&str`, checks ASCII digits before length,
   and returns `OgmError::InvalidPrefix` for any non-digit character. Use `Ogm::generate()` for no prefix.
 - **No CLI.** The crate is a library only.
+
+## Next steps
+
+- [Getting started](getting-started.md) — install the crate, parse references, and validate forms with `OgmRule`.
+- [Cookbook](cookbook.md) — tested recipes for invoice prefixes, bank statement matching, and Serde.
+- [Troubleshooting](troubleshooting.md) — `OgmError` variants, check-digit rules, and trimming behavior.
