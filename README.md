@@ -162,7 +162,7 @@ There is no configuration. The [guide](docs/index.md) has more examples and a PH
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-13 tests · 55 PHP fixtures (counted by `kit readme`)
+18 tests · 55 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing

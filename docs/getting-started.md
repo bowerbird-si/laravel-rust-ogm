@@ -32,7 +32,6 @@ for input in [
 ] {
     assert_eq!(Ogm::parse(input)?.digits(), "090933755493");
 }
-# Ok::<(), laravel_rust_ogm::OgmError>(())
 ```
 
 Mixed delimiters (`+++…***`) are rejected. `"…".parse::<Ogm>()` and `is_valid` use the same rules.
@@ -58,7 +57,6 @@ assert_eq!(ogm.to_asterisk_format(), "***090/9337/55493***");
 assert_eq!(ogm.to_slash_format(), "090/9337/55493");
 assert_eq!(ogm.base(), "0909337554");
 assert_eq!(ogm.checksum(), 93);
-# Ok::<(), laravel_rust_ogm::OgmError>(())
 ```
 
 With the `serde` feature, an `Ogm` serializes as `+++XXX/XXXX/XXXXX+++` and deserializes through
@@ -73,7 +71,6 @@ let random = Ogm::generate();
 let prefixed = Ogm::generate_with_prefix("2026")?; // 0 to 10 ASCII digits
 let fixed = Ogm::from_base("0909337554")?;          // exactly 10 digits, no randomness
 assert_eq!(fixed.digits(), "090933755493");
-# Ok::<(), laravel_rust_ogm::OgmError>(())
 ```
 
 `generate_with_prefix` returns `OgmError::InvalidPrefix` for a non-digit character and
