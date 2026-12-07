@@ -1,7 +1,7 @@
 # laravel-rust-ogm
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-ogm/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-ogm/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-ogm?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-ogm) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-ogm?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-ogm) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2055%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/rust-secure-code/safety-dance/)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-ogm/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-ogm/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-ogm?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-ogm) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-ogm?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-ogm) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2055%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](crates/laravel-rust-ogm/src/lib.rs)
 <!-- /kit:badges -->
 
 Rust port of [`ruudvdd/ogm`](https://github.com/ruudvdd/ogm): generate, parse and validate Belgian
@@ -156,9 +156,9 @@ There is no configuration. The [guide](docs/index.md) has more examples and a PH
 ## Compatibility
 
 <!-- kit:compatibility -->
-| Crate | Framework | MSRV |
-| --- | --- | --- |
-| `laravel-rust-ogm` | `laravel-rust` 0.2 | 1.99 |
+| Crate | Framework | Lowest supported | Latest tested | MSRV |
+| --- | --- | --- | --- | --- |
+| `laravel-rust-ogm` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
