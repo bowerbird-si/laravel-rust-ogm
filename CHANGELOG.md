@@ -6,6 +6,34 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+Requires `laravel-rust` 0.3 (was 0.2).
+
+### Changed
+
+- **Breaking:** requires `laravel-rust` 0.3 (was 0.2).
+
+### Migration from 0.1
+
+Update the framework and package dependencies together.
+
+```toml
+# Before
+[dependencies]
+laravel-rust = "0.2"
+laravel-rust-ogm = "0.1"
+```
+
+```toml
+# After
+[dependencies]
+laravel-rust = "0.3"
+laravel-rust-ogm = "0.2"
+```
+
+If you use the crate without the default features, keep your feature settings.
+
 ## [0.1.0] - 2026-12-04
 
 First release: a port of [ruudvdd/ogm](https://github.com/ruudvdd/ogm) 0.2.0 for Laravel for Rust, at parity
