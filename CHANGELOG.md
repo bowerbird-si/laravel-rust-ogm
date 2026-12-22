@@ -6,6 +6,42 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
+Requires `laravel-rust` 0.5 (was 0.4).
+
+### Changed
+
+- **Breaking:** requires `laravel-rust` 0.5 (was 0.4).
+
+### Added
+
+- A Discord community badge, a "Questions and help" contact in the issue chooser and `SUPPORT.md`.
+
+### Fixed
+
+- The docs site's install command names the current version.
+
+### Migration from 0.3
+
+Update your dependencies in `Cargo.toml`.
+
+Before:
+
+```toml
+[dependencies]
+laravel-rust = "0.4"
+laravel-rust-ogm = "0.3"
+```
+
+After:
+
+```toml
+[dependencies]
+laravel-rust = "0.5"
+laravel-rust-ogm = "0.4"
+```
+
 ## [0.3.0] - 2026-12-17
 
 Requires `laravel-rust` 0.4 (was 0.3).

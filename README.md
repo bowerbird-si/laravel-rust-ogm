@@ -1,7 +1,7 @@
 # laravel-rust-ogm
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-ogm/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-ogm/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-ogm?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-ogm) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-ogm?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-ogm) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2055%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-ogm/blob/main/crates/laravel-rust-ogm/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-ogm/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-ogm/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-ogm?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-ogm) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-ogm?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-ogm) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%2055%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-ogm/blob/main/crates/laravel-rust-ogm/src/lib.rs) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`ruudvdd/ogm`](https://github.com/ruudvdd/ogm): generate, parse and validate Belgian
@@ -18,7 +18,7 @@ validation rule needs Laravel for Rust. Behaviour is tested against fixtures tha
 
 ```toml
 [dependencies]
-laravel-rust-ogm = "0.3"
+laravel-rust-ogm = "0.4"
 ```
 
 ```rust
@@ -148,7 +148,7 @@ Rust program:
 
 ```toml
 [dependencies]
-laravel-rust-ogm = { version = "0.3", default-features = false }
+laravel-rust-ogm = { version = "0.4", default-features = false }
 ```
 
 There is no configuration. The [guide](docs/index.md) has more examples and a PHP-to-Rust table.
@@ -158,7 +158,7 @@ There is no configuration. The [guide](docs/index.md) has more examples and a PH
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-ogm` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-ogm` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
