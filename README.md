@@ -18,7 +18,7 @@ validation rule needs Laravel for Rust. Behaviour is tested against fixtures tha
 
 ```toml
 [dependencies]
-laravel-rust-ogm = "0.4"
+laravel-rust-ogm = "0.5"
 ```
 
 ```rust
@@ -148,7 +148,7 @@ Rust program:
 
 ```toml
 [dependencies]
-laravel-rust-ogm = { version = "0.4", default-features = false }
+laravel-rust-ogm = { version = "0.5", default-features = false }
 ```
 
 There is no configuration. The [guide](docs/index.md) has more examples and a PHP-to-Rust table.
@@ -158,7 +158,7 @@ There is no configuration. The [guide](docs/index.md) has more examples and a PH
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-ogm` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
+| `laravel-rust-ogm` | `laravel-rust` 0.7 | 0.7.0 | 0.7.0 | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
